@@ -173,3 +173,26 @@ jobs:
           python-version: "3.12"
       - run: python3 scripts/posture_check_test.py
       - run: python3 -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
+
+  # None of the jobs above touch the Dockerfile: go/web/python each test against
+  # their own independently-pinned toolchain on the bare runner. A Dependabot
+  # docker-ecosystem PR (Node/Go/Debian/Python base bumps) can therefore break the
+  # actual image while every other job stays green - this is exactly how a Python
+  # bump past bbot's own `Requires-Python` ceiling (bbot==3.0.2 requires <3.15)
+  # reached review undetected. This job builds the real image so that class of
+  # break shows up here instead. The Dockerfile's own RUN steps are the
+  # assertions (nuclei-templates count, sqlmap/nuclei-templates commit pins, bbot
+  # dry-run output, playwright install) - a clean build means they all held.
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,10 +1,23 @@
 version: 2
 updates:
-  # Keep the digest-pinned base images current. Dependabot preserves the tag
-  # (e.g. node:22-bookworm-slim) and bumps the @sha256 digest when the tag moves.
+  # Keep the digest-pinned base images current. For a tag with no version
+  # component (debian:bookworm-slim) this only ever bumps the digest. For a
+  # versioned tag (golang/node/python), major and minor bumps are held back for
+  # manual review instead of opening automatically: a tag bump is a real version
+  # change the build doesn't test for on its own, not just a digest refresh -
+  # golang's tag has to track go.mod's own `go` line (see the Dockerfile comment
+  # on that stage), and a python bump can outrun `bbot`'s own `Requires-Python`
+  # ceiling and break the image build outright, which is exactly what happened
+  # with the 3.12 -> 3.15 bump (bbot==3.0.2 requires <3.15). Patch-level bumps
+  # and digest-only refreshes of an unchanged tag still apply automatically.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
     commit-message:
       prefix: "deps(docker)"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
