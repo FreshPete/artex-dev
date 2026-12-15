@@ -149,9 +149,18 @@ jobs:
         working-directory: web
     steps:
       - uses: actions/checkout@v4
+      # Read from the Dockerfile instead of a second hardcoded literal here: a
+      # Dependabot bump to the Dockerfile's node image used to leave this job
+      # silently testing the old major version (node:22 bumped to node:26 here,
+      # while this job kept testing 22 until fixed by hand).
+      - name: read Node major version from the Dockerfile
+        id: node_ver
+        run: |
+          ver=$(sed -n 's/.*node:\([0-9]\+\).*/\1/p' ../Dockerfile | head -1)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ steps.node_ver.outputs.version }}
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -168,9 +177,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Same reasoning as the web job's Node version: read from the Dockerfile
+      # instead of duplicating the literal, so a Dockerfile bump can't leave
+      # this job silently testing a version the shipped image no longer uses.
+      - name: read Python version from the Dockerfile
+        id: python_ver
+        run: |
+          ver=$(sed -n 's/.*FROM python:\([0-9]\+\.[0-9]\+\).*/\1/p' Dockerfile)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ steps.python_ver.outputs.version }}
       - run: python3 scripts/posture_check_test.py
       - run: python3 -m unittest discover -s scripts/benchmark -p 'test_*.py' -v
 
@@ -189,6 +206,19 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+      # The build stage's own comment: a floating golang image tag that lags
+      # go.mod's `go` line fails under GOTOOLCHAIN=local, so the two must move
+      # together. Catches that drift here instead of relying on a human
+      # reading the comment - this is exactly what let the golang 1.26.11 ->
+      # 1.27.4 Dockerfile bump land without go.mod following it.
+      - name: golang image matches go.mod
+        run: |
+          dockerfile_ver=$(sed -n 's/.*golang:\([0-9]\+\.[0-9]\+\.[0-9]\+\).*/\1/p' Dockerfile)
+          gomod_ver=$(sed -n 's/^go \([0-9]\+\.[0-9]\+\.[0-9]\+\)/\1/p' go.mod)
+          if [ "$dockerfile_ver" != "$gomod_ver" ]; then
+            echo "Dockerfile golang image ($dockerfile_ver) and go.mod's go line ($gomod_ver) have drifted apart" >&2
+            exit 1
+          fi
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
