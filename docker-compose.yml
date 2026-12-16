@@ -20,6 +20,24 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # MITRE/Apache Caldera adversary emulation platform (caldera-adversary-emulation skill).
+  # Standalone server with its own web UI/data dir, not a CLI binary, so it isn't baked into
+  # ARTEX's own image — see docker/caldera.Dockerfile for the pinned build. The artex service
+  # reaches it over the compose network at http://caldera:8888, the same way it reaches
+  # postgres by hostname. Not exposed on a host port by default — Caldera's default login
+  # (red/admin) should be rotated before any real use; bind a host port deliberately if
+  # driving its own web UI from outside the artex container is ever needed.
+  caldera:
+    build:
+      context: .
+      dockerfile: docker/caldera.Dockerfile
+    image: artex-caldera:local
+    security_opt:
+      - "no-new-privileges:true"
+    volumes:
+      - caldera_data:/usr/src/app/data
+    restart: unless-stopped
+
   artex:
     # Built from this checkout. The previous reference was a third-party
     # namespace whose repository is gone: whoever controls that name could
@@ -96,3 +114,4 @@ volumes:
   pgdata:
   artex_data:
   artex_keys:
+  caldera_data:
