@@ -37,6 +37,9 @@ type archiveBatchItem struct {
 
 // initTaskArchiveStore captures credentials before New scrubs the process environment.
 func (s *Server) initTaskArchiveStore() {
+	if localOnlyReporting {
+		return // Keep new task archives on local disk.
+	}
 	if s.m == nil || s.m.pg == nil {
 		return
 	}

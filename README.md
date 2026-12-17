@@ -9,10 +9,10 @@
 Self-hosted, LLM-driven multi-agent offensive security. A planner explores, workers run real
 tools, and every finding stays bound to the assets and HTTP traffic that prove it.
 
-[![Release](https://img.shields.io/github/v/release/anonartex/artex?label=release&color=6b34db)](https://github.com/anonartex/artex/releases)
-[![License](https://img.shields.io/github/license/anonartex/artex?color=6b34db)](LICENSE)
-[![CI](https://github.com/anonartex/artex/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anonartex/artex/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/anonartex/artex?color=6b34db)](go.mod)
+[![Release](https://img.shields.io/github/v/release/FreshPete/artex-dev?label=release&color=6b34db)](https://github.com/FreshPete/artex-dev/releases)
+[![License](https://img.shields.io/github/license/FreshPete/artex-dev?color=6b34db)](LICENSE)
+[![CI](https://github.com/FreshPete/artex-dev/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FreshPete/artex-dev/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/FreshPete/artex-dev?color=6b34db)](go.mod)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [What's in this fork](#whats-in-this-fork) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
 

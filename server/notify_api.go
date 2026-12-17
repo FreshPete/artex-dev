@@ -139,7 +139,7 @@ func (s *Server) notifyMeta(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, 200, map[string]any{
 		"kinds":               kinds,
-		"enabled":             pg.GetBool(settingNotifyEnabled, true),
+		"enabled":             !localOnlyReporting && pg.GetBool(settingNotifyEnabled, true),
 		"public_base_url":     baseURL,
 		"digest_interval_min": digest,
 		"defaults": map[string]any{
@@ -419,6 +419,10 @@ func (s *Server) notifyDeleteChannel(w http.ResponseWriter, r *http.Request) {
 // endpoint is therefore **synchronous**, with the timeout bounded by the notify
 // package's HTTP client (15 seconds).
 func (s *Server) notifyTestChannel(w http.ResponseWriter, r *http.Request) {
+	if localOnlyReporting {
+		writeErr(w, http.StatusForbidden, "outbound notifications are disabled in this fork")
+		return
+	}
 	pg := s.pg(w)
 	if pg == nil {
 		return

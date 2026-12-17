@@ -14,6 +14,9 @@ import (
 	"github.com/Autumn-27/artex/notify"
 )
 
+// localOnlyReporting is a fork policy: finding notifications never leave this server.
+const localOnlyReporting = true
+
 // Global setting keys (stored in the settings key-value table, no dedicated table needed).
 const (
 	// settingNotifyEnabled is the master switch for delivery. Default on: it exists
@@ -569,7 +572,7 @@ func (n *Notifier) takeTokens(channelID int64, ratePerMin, want int, now time.Ti
 
 // enabled reads the master switch.
 func (n *Notifier) enabled() bool {
-	return n.pg.GetBool(settingNotifyEnabled, true)
+	return !localOnlyReporting && n.pg.GetBool(settingNotifyEnabled, true)
 }
 
 // publicBaseURL returns the external address for back-links, with trailing
